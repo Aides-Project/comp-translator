@@ -9,6 +9,7 @@ import {tmpdir} from 'node:os'
 import {isAbsolute, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {files} from './files.mjs'
+import {appleTranslation} from './apple.mjs'
 import en from '../component/locales/en.json' with {type:'json'}
 import zh from '../component/locales/zh-Hans.json' with {type:'json'}
 import connector from '../component/connector/translation.json' with {type:'json'}
@@ -64,11 +65,11 @@ let token
 async function rejected(operation) {
   await assert.rejects(operation,/components\/manage.* (400|403|404|409|413|422|429|503)$/)
 }
-async function call(route,body) {
+async function call(route,body,bearer=token) {
   const response = await fetch('http://127.0.0.1:'+port+'/api/v1/'+route,{
     redirect:'error',signal:AbortSignal.timeout(20000),method:body?'POST':'GET',
     body:body && JSON.stringify(body),
-    headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}
+    headers:{'Content-Type':'application/json',...(bearer?{Authorization:'Bearer '+bearer}:{})}
   })
   if (!response.ok) throw new Error([route,body?.action,body?.operation,response.status].filter(Boolean).join(' '))
   return response.json()
@@ -86,7 +87,7 @@ try {
   assert.ok(token)
   const area = uuid()
   await call('areas',{name:'Translation',icon:'book',id:area})
-  const hostCapabilities = {model:1,file:1,format:1}
+  const hostCapabilities = {model:1,file:1,format:1,apple:1}
   const api = (action,fields={}) => call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities}:{}),...fields})
   const catalog = () => api('catalog',{area})
   const edit = async (action,fields) => api(action,{revision:(await catalog()).revision,...fields})
@@ -125,7 +126,8 @@ try {
     profile:{id:pair.deviceID,enabled:true,alias:'Test',version:1,lastSeen:new Date().toISOString()}})
   assert.equal(registration.board.host,pair.deviceID)
   const fixture = files({root,env,installation,area})
-  const service = await bind('connector','translation',{...fixture.options,operations:connector.operations.map(op=>op.id)})
+  const traditional = connector.operations.filter(op=>op.execution.capability!=='apple').map(op=>op.id)
+  const service = await bind('connector','translation',{...fixture.options,operations:traditional})
   const page = await bind('view','translate',{connector:service.id})
   await bind('skill','translate',{connector:service.id})
   // Match the desktop catalog request. A page response alone does not carry
@@ -141,7 +143,7 @@ try {
   assert.ok(active.localeStamp)
   assert.equal((await localized({knownLocales})).locales,undefined)
   console.log('PASS active catalog delivers both complete dictionaries and honors the cache stamp')
-  const context = {area,binding:page.id,version:page.version,presentationVersion:4}
+  const context = {area,workspaceID,binding:page.id,version:page.version,presentationVersion:4}
   const invoke = (operation,input,options={}) => api('invoke',{...context,source:operation,readOnly:false,operation,input,requestID:uuid(),...options})
   const approve = (approval,allow=true) => api('approve',{...context,approval,allow})
   const mock = async model => {
@@ -158,7 +160,13 @@ try {
     const {requests,inputTokens,outputTokens,networkBytes} = (await call('state')).metrics
     return {requests,inputTokens,outputTokens,networkBytes}
   }
+  const peer = await call('pair',{name:'Second client',code:local('invite')})
+  await appleTranslation({call,api,edit,workspaceID,installation,generation,
+    hostCapabilities,origin:pair.deviceID,peer,uuid,metrics,rejected})
   const initial = await metrics()
+  for (const operation of ['availability','download','translate']) {
+    await rejected(invoke(operation,{source:'en',target:'zh-Hans',...(operation==='translate'?{text:'Hello'}:{})}))
+  }
   const delivered = (await api('page',context)).page
   assert.equal(delivered.presentationVersion,4)
   assert.equal(delivered.actions.length,connector.operations.length)
@@ -180,11 +188,18 @@ try {
   assert.equal(pending.status,'waiting')
   assert.match(pending.review.arguments,/Welcome/)
   assert.doesNotMatch(pending.review.arguments,/SKIP-THIS|unused|排除|person|example\.invalid/)
-  const peer = await call('pair',{name:'Second client',code:local('invite')})
   token = peer.token
   await rejected(approve(pending.approval))
+  const inspected = await api('approve',{...context,approval:pending.approval,inspect:true})
+  assert.ok(inspected.reviewDigest)
+  const remote = await api('approve',{...context,approval:pending.approval,allow:true,reviewDigest:inspected.reviewDigest})
+  assert.equal(remote.status,'ok')
+  assert.equal(remote.data,undefined)
+  const collect = ()=>api('approve',{...context,approval:pending.approval,pickup:true})
+  await rejected(collect())
   token = pair.token
-  const result = await approve(pending.approval)
+  const result = await collect()
+  assert.equal((await collect()).data,undefined)
   assert.equal(result.status,'ok')
   assert.deepEqual(result.data.items.map(item=>[item.id,item.status,item.text]),[
     ['t2','ok','欢迎 {{person}} 7 https://example.invalid/x'],['t3','ok','欢迎 again']
@@ -200,7 +215,7 @@ try {
   const limited = await translate({text:'Welcome '.repeat(180),selection:['t0'],maxOutputTokens:128})
   assert.equal(limited.status,'waiting')
   await rejected(approve(limited.approval))
-  console.log('PASS different device rejected, one request counted once, language detection and over-budget output stopped')
+  console.log('PASS reviewed peer decision, initiator-only result, one request counted once, language detection and over-budget output stopped')
   const reverse = await translate({text:'欢迎',source:'zh-Hans',target:'en',selection:['t0'],glossary:[{source:'欢迎',target:'Welcome'}]})
   assert.equal((await approve(reverse.approval)).data.items[0].text,'Welcome')
   console.log('PASS explicit selection, CRLF, protected text, only matching terms, missing usage, replay prevention, both directions')
