@@ -35,3 +35,13 @@ node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
 ~~~
 
 Test the verified archive only in an isolated development workspace. Preview both languages and error states without network requests. Verify that removing a binding invalidates outstanding approvals. Production installations use the official signed catalog. Publishing requires separate authorization.
+
+## Isolated selection test
+
+With AIDES_DEBUG_SERVER set to the absolute path of a compatible macOS debug AidesServer, run the following test. It creates a temporary workspace on loopback, installs the verified ZIP and uses the offline translation-fixture mock. The mock substitutes glossary entries. Its results test alignment and routing, not translation quality. It neither downloads model weights nor connects to a hosted model.
+
+~~~sh
+node test/isolated.mjs dist/translator-1.0.0.zip
+~~~
+
+Lines use zero-based IDs. Blank lines count but cannot be translated. Choose up to 32 passages totalling 12 KiB UTF-8. An unaligned or changed protected token leaves that translation blank. Keep the accepted results and correct the glossary or source setting before retrying only failed passages under a new approval.

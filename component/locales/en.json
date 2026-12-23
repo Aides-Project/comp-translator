@@ -9,5 +9,6 @@
   "view.error": "Check the connection and permissions. Review the selection before retrying.",
   "action.translate-text": "Translate selected lines",
   "guide.review": "Choose up to 32 passages (12 KiB total). Check the model, destination and relevant terms before approving.",
-  "guide.privacy": "Copy any work you want to keep before leaving. Translator keeps no history."
+  "guide.privacy": "Copy any work you want to keep before leaving. Translator keeps no history.",
+  "guide.retry": "Check names, numbers and placeholders. Retry only failed passages. Review the new selection before each retry."
 }

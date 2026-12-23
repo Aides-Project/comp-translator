@@ -41,6 +41,10 @@
     {
       "type": "text",
       "text": "@l10n:guide.privacy"
+    },
+    {
+      "type": "text",
+      "text": "@l10n:guide.retry"
     }
   ]
 }
