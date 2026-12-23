@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Add optional Apple Translation on the selected Mac with separate language checks, approved downloads and translation of selected passages.
+- Keep Local AI Model and Cloud AI Model requests in the native view. Stop on cancellation or missing access without switching engines.
+- Add English and Simplified Chinese controls, Chat guidance and paired-client tests.
+- Require Aides 0.8.1 for Apple host capability v1. Keep 1.0.0 on older hosts. Review Area permissions after upgrade. No dataset migration is needed.
+
 ## 1.0.0
 
 - Add explicit view-only translation of selected text with language detection, glossary and tone controls.
