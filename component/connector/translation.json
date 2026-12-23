@@ -1453,12 +1453,270 @@
         "capability": "file",
         "action": "create"
       }
+    },
+    {
+      "id": "availability",
+      "name": "Check Apple Translation languages",
+      "aliases": [
+        "检查 Apple 翻译语言包"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "enum": [
+              "apple"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "installed",
+              "supported",
+              "unsupported"
+            ]
+          }
+        },
+        "required": [
+          "engine",
+          "source",
+          "target",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "resources": [
+        "apple"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "apple",
+        "profile": {
+          "id": "apple.translation"
+        },
+        "action": "read"
+      }
+    },
+    {
+      "id": "translate",
+      "name": "Translate selection with Apple Translation",
+      "aliases": [
+        "使用 Apple 翻译处理选段"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12288
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "enum": [
+              "apple"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "installed"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "engine",
+          "source",
+          "target",
+          "status",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "read"
+      ],
+      "availability": [
+        "view",
+        "agent"
+      ],
+      "resources": [
+        "apple"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "apple",
+        "profile": {
+          "id": "apple.translation"
+        },
+        "action": "read"
+      }
+    },
+    {
+      "id": "download",
+      "name": "Download Apple Translation languages",
+      "aliases": [
+        "下载 Apple 翻译语言包"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "enum": [
+              "apple"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "installed"
+            ]
+          }
+        },
+        "required": [
+          "engine",
+          "source",
+          "target",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "execute",
+        "outbound"
+      ],
+      "availability": [
+        "view"
+      ],
+      "resources": [
+        "apple"
+      ],
+      "execution": {
+        "adapter": "host",
+        "version": 1,
+        "capability": "apple",
+        "profile": {
+          "id": "apple.translation"
+        },
+        "action": "execute"
+      }
     }
   ],
   "resources": [
     {
       "id": "source",
       "type": "directory"
+    },
+    {
+      "id": "apple",
+      "type": "resource"
     }
   ]
 }

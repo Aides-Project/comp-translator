@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "id": "translator",
   "name": "Translator",
-  "version": "1.0.0",
-  "minAidesVersion": "0.8.0",
-  "description": "Translate selected passages with a glossary and review each result beside its source.",
+  "version": "1.1.0",
+  "minAidesVersion": "0.8.1",
+  "description": "Translate selected passages with Apple Translation, a local AI model or a cloud AI model.",
   "license": "MIT",
-  "keywords": ["translation", "glossary", "翻译", "术语表", "双语对照"],
+  "keywords": ["translation", "Apple Translation", "Apple 翻译", "glossary", "翻译", "术语表", "双语对照"],
   "connectors": [
     {"id": "translation", "name": "Translation", "entry": "connector/translation.json"}
   ],

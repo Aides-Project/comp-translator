@@ -16,7 +16,7 @@ const cli = process.env.AIDES_COMPONENT_CLI
 const run = (...args) => JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],{cwd:project,encoding:'utf8'}))
 
 test('The Skill guides the user without granting access to the model', () => {
-  assert.equal(manifest.minAidesVersion,'0.8.0')
+  assert.equal(manifest.minAidesVersion,'0.8.1')
   assert.equal(manifest.widgets,undefined)
   assert.equal(connector.datasets,undefined)
   assert.equal(connector.connections,undefined)
@@ -29,7 +29,7 @@ test('The Skill guides the user without granting access to the model', () => {
   for (const key of ['model','destination','text']) assert.equal(view.state[key],'')
   for (const key of ['selection','glossary']) assert.deepEqual(view.state[key],[])
   for (const op of connector.operations) {
-    assert.deepEqual(op.availability,['view'])
+    if (op.execution.capability!=='apple') assert.deepEqual(op.availability,['view'])
     assert.equal(op.execution.adapter,'host')
     assert.equal(op.execution.version,1)
     assert.equal(op.input.additionalProperties,false)
@@ -79,7 +79,7 @@ test('Only a staged copy may be saved and no file operation overwrites a source'
   const actions = Object.fromEntries(connector.operations.map(op=>[op.id,op]))
   assert.equal(actions['translate-text'].resources,undefined)
   for (const [id,op] of Object.entries(actions)) {
-    if (id!=='translate-text') assert.deepEqual(op.resources,['source'])
+    if (id!=='translate-text') assert.deepEqual(op.resources,[op.execution.capability==='apple'?'apple':'source'])
     assert.equal(view.actions.find(action=>action.operation===id).id,id)
     assert.ok(!op.effects.some(effect=>['update','delete'].includes(effect)))
   }
@@ -103,7 +103,9 @@ test('Only a staged copy may be saved and no file operation overwrites a source'
 
 test('Native field labels and error paths have matching English and Chinese strings', () => {
   for (const key of ['input','list','pages','pdf','model','pick','unavailable','local','cloud','source','target',
-    'glossary','tone','limit','select','retry','failed','edit','copy','export','cancel','unknown','scope','discard']) {
+    'glossary','tone','limit','select','retry','failed','edit','copy','export','cancel','unknown','scope','discard',
+    'engine','pickEngine','apple','localAI','cloudAI','appleSource','appleCheck','appleInstalled','appleMissing',
+    'appleUnsupported','appleDownload','appleScope','appleUnavailable','appleValidation']) {
     const id = 'ui.translator.'+key
     assert.ok(en[id]?.trim() && zh[id]?.trim(),id)
     assert.notEqual(en[id],zh[id])
@@ -142,7 +144,11 @@ test('Packaging fails closed on automatic model access and unsupported host vers
       error=>error.status===1 && JSON.parse(error.stderr).ok===false)
     writeFileSync(join(path,file),JSON.stringify(source))
   }
-  deny('component.json',manifest,m=>m.minAidesVersion='0.7.9')
+  deny('component.json',manifest,m=>m.minAidesVersion='0.8.0')
+  deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='download').availability.push('agent'))
+  deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='download').effects=['read'])
+  deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='translate').resources=['source'])
+  deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='translate').input.properties.path={type:'string'})
   deny('views/translate.json',view,v=>v.dataSources=[v.actions[0]])
   deny('connector/translation.json',connector,c=>c.operations[0].availability.push('agent'))
   deny('connector/translation.json',connector,c=>c.operations[0].effects=['execute'])
@@ -150,4 +156,40 @@ test('Packaging fails closed on automatic model access and unsupported host vers
     'component.json','connector/translation.json','locales/en.json','locales/zh-Hans.json',
     'skills/translate/SKILL.md','views/translate.json'
   ])
+})
+
+test('Apple receives only a selected passage, never a model, file or entire text buffer', () => {
+  assert.deepEqual(connector.resources.find(r=>r.id==='apple'),{id:'apple',type:'resource'})
+  const apple = connector.operations.filter(op=>op.execution.capability==='apple')
+  assert.deepEqual(apple.map(op=>op.id),['availability','translate','download'])
+  assert.equal(view.state.appleText,'')
+  for (const op of apple) {
+    const download = op.id==='download'
+    const translation = op.id==='translate'
+    const action = view.actions.find(a=>a.operation===op.id)
+    const input = {source:'$state.source',target:'$state.target'}
+    if (translation) input.text = '$state.appleText'
+    assert.deepEqual(action.input,input)
+    assert.deepEqual(op.input.required,Object.keys(input))
+    assert.deepEqual(Object.keys(op.input.properties),Object.keys(input))
+    assert.deepEqual(op.execution,{adapter:'host',capability:'apple',version:1,
+      profile:{id:'apple.translation'},action:download?'execute':'read'})
+    assert.deepEqual(op.effects,download?['execute','outbound']:['read'])
+    assert.deepEqual(op.availability,download?['view']:['view','agent'])
+    assert.deepEqual(op.output.properties.engine.enum,['apple'])
+    assert.deepEqual(op.output.properties.status.enum,op.id==='availability'?
+      ['installed','supported','unsupported']:['installed'])
+    assert.deepEqual(op.output.required,['engine','source','target','status',...(translation?['text']:[])])
+    if (translation) {
+      assert.equal(op.input.properties.text.maxLength,12288)
+      assert.equal(op.output.properties.text.maxLength,65536)
+    }
+  }
+})
+
+test('Chat guidance keeps downloads and AI in the view and stops on interrupted requests', () => {
+  const skill = readFileSync(new URL('component/'+manifest.skills[0].entry,project),'utf8').replace(/\s+/g,' ')
+  for (const rule of ['Apple Translation','explicit Apple translation request','Only for installed',
+    'download in the view','Never retry automatically','Never call a model or use one as a fallback',
+    'Local AI Model','Cloud AI Model','Apple 翻译','本地 AI 模型','云端 AI 模型']) assert.ok(skill.includes(rule),rule)
 })

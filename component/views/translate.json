@@ -21,7 +21,8 @@
     "directory": "",
     "copyText": "",
     "blocks": [],
-    "offset": 0
+    "offset": 0,
+    "appleText": ""
   },
   "actions": [
     {
@@ -126,6 +127,34 @@
         "directory": "$state.directory",
         "name": "$state.name",
         "handle": "$result.file"
+      }
+    },
+    {
+      "id": "availability",
+      "operation": "availability",
+      "name": "@l10n:action.availability",
+      "input": {
+        "source": "$state.source",
+        "target": "$state.target"
+      }
+    },
+    {
+      "id": "translate",
+      "operation": "translate",
+      "name": "@l10n:action.translate",
+      "input": {
+        "source": "$state.source",
+        "target": "$state.target",
+        "text": "$state.appleText"
+      }
+    },
+    {
+      "id": "download",
+      "operation": "download",
+      "name": "@l10n:action.download",
+      "input": {
+        "source": "$state.source",
+        "target": "$state.target"
       }
     }
   ],

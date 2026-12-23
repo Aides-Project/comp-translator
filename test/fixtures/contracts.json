@@ -1402,5 +1402,466 @@
       "outputTokens": 22,
       "reported": true
     }
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "agent",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "supported"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "agent",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "unsupported"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed",
+      "text": "欢迎\n世界"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "accept",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed",
+      "text": "欢迎\n世界"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "widget",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "automation",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "script",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "view",
+    "input": {
+      "source": "en"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "widget",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "automation",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "script",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "view",
+    "input": {
+      "source": "en"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "widget",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "automation",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "script",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "agent",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "supported"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": ""
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld",
+      "model": "cloud"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld",
+      "destination": "local"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld",
+      "glossary": []
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld",
+      "handle": "untrusted"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld",
+      "deviceID": "other"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "a",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "abcdefghijkl",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "cloud",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed",
+      "text": "欢迎\n世界"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "unsupported",
+      "text": "欢迎\n世界"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed",
+      "text": "欢迎\n世界",
+      "original": "Welcome"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "view",
+    "input": {
+      "source": "en",
+      "target": "zh-Hans",
+      "text": "Welcome\nWorld"
+    },
+    "expect": "deny",
+    "output": {
+      "engine": "apple",
+      "source": "en",
+      "target": "zh-Hans",
+      "status": "installed",
+      "text": ""
+    }
   }
 ]
