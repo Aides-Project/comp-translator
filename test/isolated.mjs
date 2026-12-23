@@ -8,6 +8,7 @@ import {createServer} from 'node:net'
 import {tmpdir} from 'node:os'
 import {isAbsolute, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
+import {files} from './files.mjs'
 import connector from '../component/connector/translation.json' with {type:'json'}
 
 const {AIDES_COMPONENT_CLI: cli, AIDES_DEBUG_SERVER: executable} = process.env
@@ -71,7 +72,12 @@ try {
     assert.ok(row)
     return row
   }
-  const service = await bind('connector','translation',{operations:connector.operations.map(op=>op.id)})
+  const registration = await call('device-files',{workspace:workspaceID,action:'register',
+    localProof:local('desktop-proof',workspaceID,pair.deviceID),
+    profile:{id:pair.deviceID,enabled:true,alias:'Test',version:1,lastSeen:new Date().toISOString()}})
+  assert.equal(registration.board.host,pair.deviceID)
+  const fixture = files({root,env,installation,area})
+  const service = await bind('connector','translation',{...fixture.options,operations:connector.operations.map(op=>op.id)})
   const page = await bind('view','translate',{connector:service.id})
   await bind('skill','translate',{connector:service.id})
   const context = {area,binding:page.id,version:page.version,presentationVersion:4}
@@ -116,6 +122,7 @@ try {
   assert.ok(failed.every(row=>row.status==='failed' && row.text===''))
   console.log('PASS damaged literal, partial retry by ID and missing response rows')
 
+  await fixture.verify({invoke,approve,config})
   await edit('leave',membership)
   await edit('uninstall',{installation})
   assert.equal((await catalog()).installations.length,0)

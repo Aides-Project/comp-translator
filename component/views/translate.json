@@ -13,7 +13,15 @@
     "maxOutputTokens": 1024,
     "selection": [],
     "text": "",
-    "glossary": []
+    "glossary": [],
+    "handle": "",
+    "format": "",
+    "pages": [],
+    "name": "",
+    "directory": "",
+    "copyText": "",
+    "blocks": [],
+    "offset": 0
   },
   "actions": [
     {
@@ -31,6 +39,94 @@
         "text": "$state.text",
         "glossary": "$state.glossary"
       }
+    },
+    {
+      "id": "translate-file",
+      "operation": "translate-file",
+      "name": "@l10n:action.translate-file",
+      "input": {
+        "model": "$state.model",
+        "destination": "$state.destination",
+        "source": "$state.source",
+        "target": "$state.target",
+        "tone": "$state.tone",
+        "maxOutputTokens": "$state.maxOutputTokens",
+        "selection": "$state.selection",
+        "glossary": "$state.glossary",
+        "handle": "$state.handle",
+        "format": "$state.format"
+      }
+    },
+    {
+      "id": "list-files",
+      "operation": "list-files",
+      "name": "@l10n:action.list-files",
+      "input": {
+        "offset": "$state.offset",
+        "limit": 100
+      }
+    },
+    {
+      "id": "inspect-text",
+      "operation": "inspect-text",
+      "name": "@l10n:action.inspect-text",
+      "input": {
+        "handle": "$state.handle"
+      }
+    },
+    {
+      "id": "inspect-docx",
+      "operation": "inspect-docx",
+      "name": "@l10n:action.inspect-docx",
+      "input": {
+        "handle": "$state.handle",
+        "params": {
+          "structure": true
+        }
+      }
+    },
+    {
+      "id": "inspect-pdf",
+      "operation": "inspect-pdf",
+      "name": "@l10n:action.inspect-pdf",
+      "input": {
+        "handle": "$state.handle",
+        "params": {
+          "pages": "$state.pages"
+        }
+      }
+    },
+    {
+      "id": "prepare-text",
+      "operation": "prepare-text",
+      "name": "@l10n:action.prepare-text",
+      "input": {
+        "name": "$state.name",
+        "params": {
+          "text": "$state.copyText"
+        }
+      }
+    },
+    {
+      "id": "prepare-docx",
+      "operation": "prepare-docx",
+      "name": "@l10n:action.prepare-docx",
+      "input": {
+        "name": "$state.name",
+        "params": {
+          "blocks": "$state.blocks"
+        }
+      }
+    },
+    {
+      "id": "save-copy",
+      "operation": "save-copy",
+      "name": "@l10n:action.save-copy",
+      "input": {
+        "directory": "$state.directory",
+        "name": "$state.name",
+        "handle": "$result.file"
+      }
     }
   ],
   "layout": [
@@ -45,6 +141,10 @@
     {
       "type": "text",
       "text": "@l10n:guide.retry"
+    },
+    {
+      "type": "text",
+      "text": "@l10n:guide.copy"
     }
   ]
 }

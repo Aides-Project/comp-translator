@@ -74,3 +74,38 @@ test('A partial third locale needs no code change or extra archive files', {skip
   const archive = join(dir,'dist',pkg.filename)
   assert.equal(run('verify',archive,archive+'.sha256').sha256,pkg.sha256)
 })
+
+test('Only a staged copy may be saved and no file operation overwrites a source', () => {
+  const actions = Object.fromEntries(connector.operations.map(op=>[op.id,op]))
+  assert.equal(actions['translate-text'].resources,undefined)
+  for (const [id,op] of Object.entries(actions)) {
+    if (id!=='translate-text') assert.deepEqual(op.resources,['source'])
+    assert.equal(view.actions.find(action=>action.operation===id).id,id)
+    assert.ok(!op.effects.some(effect=>['update','delete'].includes(effect)))
+  }
+  assert.deepEqual(Object.values(actions).filter(op=>op.effects.includes('create')).map(op=>op.id),['save-copy'])
+  const save = actions['save-copy']
+  assert.deepEqual(save.input.properties.handle.properties.kind.enum,['staged'])
+  for (const ext of ['text','docx']) {
+    const stage = actions['prepare-'+ext]
+    assert.deepEqual(stage.output.properties.file,save.input.properties.handle)
+    assert.deepEqual(Object.keys(stage.input.properties).sort(),['name','params'])
+    assert.equal(stage.execution.profile.id,ext)
+  }
+  for (const ext of ['text','docx','pdf']) {
+    const read = actions['inspect-'+ext]
+    assert.deepEqual(read.effects,['read'])
+    assert.equal(read.execution.action,'inspect')
+    assert.equal(read.execution.profile.id,ext)
+    assert.ok(read.input.required.includes('handle'))
+  }
+})
+
+test('Native field labels and error paths have matching English and Chinese strings', () => {
+  for (const key of ['input','list','pages','pdf','model','pick','unavailable','local','cloud','source','target',
+    'glossary','tone','limit','select','retry','failed','edit','copy','export','cancel','unknown','scope','discard']) {
+    const id = 'translator.'+key
+    assert.ok(en[id]?.trim() && zh[id]?.trim(),id)
+    assert.notEqual(en[id],zh[id])
+  }
+})

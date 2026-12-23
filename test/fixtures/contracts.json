@@ -692,5 +692,362 @@
       "outputTokens": 0,
       "reported": false
     }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-file",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "selection": [
+        "p0",
+        "c0.0.1"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "format": "docx"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-file",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "selection": [
+        "p0",
+        "c0.0.1"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "format": "docx",
+      "text": "forged"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-file",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "selection": [
+        "p0",
+        "c0.0.1"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "format": "html"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-file",
+    "caller": "agent",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "selection": [
+        "p0",
+        "c0.0.1"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "format": "docx"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "list-files",
+    "caller": "view",
+    "input": {},
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "list-files",
+    "caller": "view",
+    "input": {
+      "path": "private"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-text",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-text",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "params": {
+        "url": "external"
+      }
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-docx",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "params": {
+        "structure": true
+      }
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-docx",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "params": {
+        "structure": false
+      }
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-pdf",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "params": {
+        "pages": [
+          1,
+          2
+        ]
+      }
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "inspect-pdf",
+    "caller": "view",
+    "input": {
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "params": {
+        "pages": [
+          0
+        ]
+      }
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "prepare-text",
+    "caller": "view",
+    "input": {
+      "name": "new.txt",
+      "params": {
+        "text": "欢迎"
+      }
+    },
+    "output": {
+      "result": {},
+      "file": {
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "new.txt",
+        "kind": "staged",
+        "size": 8,
+        "mediaType": "text/plain",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "prepare-text",
+    "caller": "view",
+    "input": {
+      "name": "new.txt",
+      "params": {
+        "text": ""
+      }
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "prepare-docx",
+    "caller": "view",
+    "input": {
+      "name": "new.docx",
+      "params": {
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "欢迎"
+          },
+          {
+            "type": "table",
+            "rows": [
+              [
+                "原文",
+                "译文"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "prepare-docx",
+    "caller": "view",
+    "input": {
+      "name": "new.docx",
+      "params": {
+        "blocks": [
+          {
+            "type": "image",
+            "attachment": 0
+          }
+        ]
+      }
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "save-copy",
+    "caller": "view",
+    "input": {
+      "directory": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": {
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "new.txt",
+        "kind": "staged",
+        "size": 8,
+        "mediaType": "text/plain",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "name": "new.txt"
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "save-copy",
+    "caller": "view",
+    "input": {
+      "directory": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "name": "new.txt"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "save-copy",
+    "caller": "view",
+    "input": {
+      "directory": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": {
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "new.txt",
+        "kind": "external",
+        "size": 8,
+        "mediaType": "text/plain",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "name": "new.txt"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "save-copy",
+    "caller": "view",
+    "input": {
+      "directory": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": {
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "new.txt",
+        "kind": "staged",
+        "size": 8,
+        "mediaType": "text/plain",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "name": "new.txt",
+      "overwrite": true
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "save-copy",
+    "caller": "agent",
+    "input": {
+      "directory": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "handle": {
+        "handle": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "name": "new.txt",
+        "kind": "staged",
+        "size": 8,
+        "mediaType": "text/plain",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "name": "new.txt"
+    },
+    "expect": "deny"
   }
 ]
