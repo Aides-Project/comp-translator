@@ -60,3 +60,5 @@ The output budget is 128–4096 tokens per translation. A local policy review ma
 The integration test also checks model and file permissions independently across two Areas, an unrelated paired device, request accounting, a rejected approval, a token cutoff, stale file handles, conflicting output names, and file retention after removal. It runs separately from offline tests so CI never starts the server.
 
 To test changes of permission, the runner creates an earlier text-only fixture. A broken replacement must preserve it. A successful upgrade must retire the old grants. A local Debug downgrade cannot reactivate them. These checks exercise local archive handling only. The official updater has separate signed release and version checks.
+
+Native translation controls read ui.translator.* messages from the localized catalog. Keep these labels in that namespace. The isolated test compares both dictionaries to the live catalog and checks that disabling and reopening an Area invalidates cached labels.

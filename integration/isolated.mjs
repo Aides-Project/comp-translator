@@ -9,6 +9,8 @@ import {tmpdir} from 'node:os'
 import {isAbsolute, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {files} from './files.mjs'
+import en from '../component/locales/en.json' with {type:'json'}
+import zh from '../component/locales/zh-Hans.json' with {type:'json'}
 import connector from '../component/connector/translation.json' with {type:'json'}
 
 const {AIDES_COMPONENT_CLI: cli, AIDES_DEBUG_SERVER: executable} = process.env
@@ -126,6 +128,19 @@ try {
   const service = await bind('connector','translation',{...fixture.options,operations:connector.operations.map(op=>op.id)})
   const page = await bind('view','translate',{connector:service.id})
   await bind('skill','translate',{connector:service.id})
+  // Match the desktop catalog request. A page response alone does not carry
+  // the specialized native form's labels.
+  const localized = async (fields={}) => {
+    const catalog = await api('catalog',{area,localeCapability:3,...fields})
+    return catalog.installations.find(row=>row.id===installation)
+  }
+  const active = await localized()
+  assert.deepEqual(active.locales.en,en)
+  assert.deepEqual(active.locales['zh-Hans'],zh)
+  const knownLocales = {[installation]:active.localeStamp}
+  assert.ok(active.localeStamp)
+  assert.equal((await localized({knownLocales})).locales,undefined)
+  console.log('PASS active catalog delivers both complete dictionaries and honors the cache stamp')
   const context = {area,binding:page.id,version:page.version,presentationVersion:4}
   const invoke = (operation,input,options={}) => api('invoke',{...context,source:operation,readOnly:false,operation,input,requestID:uuid(),...options})
   const approve = (approval,allow=true) => api('approve',{...context,approval,allow})
@@ -224,9 +239,18 @@ try {
 
   const obsolete = await translate()
   await edit('areaEnabled',{workspaceID,area,enabled:false})
+  const inactive = await localized({knownLocales})
+  assert.notEqual(inactive.localeStamp,active.localeStamp)
+  for (const messages of Object.values(inactive.locales)) {
+    assert.ok(messages['component.name'])
+    assert.ok(!Object.keys(messages).some(key=>key.startsWith('ui.translator.')))
+  }
   await rejected(translate())
   await rejected(approve(obsolete.approval))
   await edit('areaEnabled',{workspaceID,area,enabled:true})
+  const restored = await localized({knownLocales:{[installation]:inactive.localeStamp}})
+  assert.deepEqual(restored.locales,active.locales)
+  console.log('PASS disabled Area hides native labels, reopening delivers them again')
   await rejected(approve(obsolete.approval))
   await rejected(translate())
   const reopened = (await catalog()).bindings.find(row=>row.id===page.id)

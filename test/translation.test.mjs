@@ -104,7 +104,7 @@ test('Only a staged copy may be saved and no file operation overwrites a source'
 test('Native field labels and error paths have matching English and Chinese strings', () => {
   for (const key of ['input','list','pages','pdf','model','pick','unavailable','local','cloud','source','target',
     'glossary','tone','limit','select','retry','failed','edit','copy','export','cancel','unknown','scope','discard']) {
-    const id = 'translator.'+key
+    const id = 'ui.translator.'+key
     assert.ok(en[id]?.trim() && zh[id]?.trim(),id)
     assert.notEqual(en[id],zh[id])
   }
