@@ -30,7 +30,7 @@ Leave the original untouched. Choose a new file name if one exists. If the sourc
 
 Use Node.js 24.12 or later and set AIDES_COMPONENT_CLI to the absolute path of cli/index.mts in a reviewed checkout of Aides-Project/components supporting host v1 from 0.8.0. Run these checks from a clean checkout with an empty dist directory.
 
-Before release, confirm that both reusable workflows share a reviewed revision with the same minimum host version. Older validation tools requiring 0.9.0 cannot validate this package.
+Before release, confirm that both reusable workflows share a reviewed revision with the same minimum host version.
 
 ~~~sh
 for command in inspect validate locales test
