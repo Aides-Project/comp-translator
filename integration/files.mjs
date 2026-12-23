@@ -39,6 +39,11 @@ export function files({root,env,installation,area}) {
   }
   const fileTokens = {source:grant(source,['list','read']),output:grant(output,['create'])}
   const digest = path => createHash('sha256').update(readFileSync(path)).digest('hex')
+  const checks = new Map()
+  function retained() {
+    assert.ok(checks.size>=6)
+    for (const [path,hash] of checks) assert.equal(digest(path),hash)
+  }
   async function verify({invoke,approve,config}) {
     const read = async (operation,input={}) => {
       const response = await invoke(operation,input)
@@ -54,6 +59,8 @@ export function files({root,env,installation,area}) {
       assert.equal(saved.status,'ok')
       assert.equal(saved.data.items[0].status,'ok')
       assert.equal(saved.data.items[0].digest,digest(join(output,file.name)))
+      checks.set(join(output,file.name),saved.data.items[0].digest)
+      await assert.rejects(invoke('save-copy',{handle:file,directory,name:file.name}),/ (400|403|409)$/)
     }
     const original = await read('prepare-docx',{name:'source.docx',params:{blocks:[
       {type:'paragraph',text:'SKIP-THIS'},{type:'paragraph',text:'Welcome'},
@@ -108,8 +115,9 @@ export function files({root,env,installation,area}) {
         writeFileSync(path,'changed')
         await assert.rejects(approve(stale.approval))
       }
+      checks.set(path,digest(path))
       console.log('PASS inspect, selection, approved export, receipt digest, independent reopen and unchanged original',format)
     }
   }
-  return {options:{resources:['source'],fileTokens},verify}
+  return {options:{resources:['source'],fileTokens},verify,retained}
 }

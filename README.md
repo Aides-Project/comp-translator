@@ -28,12 +28,11 @@ Leave the original untouched. Choose a new file name if one exists. If the sourc
 
 ## Development
 
-Use Node.js 24.12 or later with a reviewed checkout of Aides-Project/components. The reusable workflows share one pinned revision. Run these checks from a clean checkout with an empty dist directory.
+Use Node.js 24.12 or later and set AIDES_COMPONENT_CLI to the absolute path of cli/index.mts in a reviewed checkout of Aides-Project/components supporting host v1 from 0.8.0. Run these checks from a clean checkout with an empty dist directory.
+
+Before release, confirm that both reusable workflows share a reviewed revision with the same minimum host version. Older validation tools requiring 0.9.0 cannot validate this package.
 
 ~~~sh
-git clone https://github.com/Aides-Project/components.git .aides-tools
-git -C .aides-tools checkout --detach "$(awk -F@ '/uses: Aides-Project/{print $2}' .github/workflows/check.yml)"
-export AIDES_COMPONENT_CLI="$PWD/.aides-tools/cli/index.mts"
 for command in inspect validate locales test
 do
   node "$AIDES_COMPONENT_CLI" "$command" component || exit 1
@@ -51,7 +50,13 @@ Test the verified archive only in an isolated development workspace. Preview bot
 With AIDES_DEBUG_SERVER set to the absolute path of a compatible macOS debug AidesServer beside AidesOffice and AidesFormatRunner, run the following test. It creates a temporary workspace on loopback, grants access only to temporary synthetic fixtures, installs the verified ZIP and uses the offline translation-fixture mock. The mock substitutes glossary entries. Its results test alignment and routing, not translation quality. It neither downloads model weights nor connects to a hosted model.
 
 ~~~sh
-node test/isolated.mjs dist/translator-1.0.0.zip
+node integration/isolated.mjs dist/translator-1.0.0.zip
 ~~~
 
 Lines use zero-based IDs. Blank lines count but cannot be translated. Choose up to 32 passages totalling 12 KiB UTF-8. An unaligned or changed protected token leaves that translation blank. Keep the accepted results and correct the glossary or source setting before retrying only failed passages under a new approval.
+
+The output budget is 128–4096 tokens per translation. A local policy review may run separately. Missing provider counts are marked as incomplete. They do not establish that the request was free. A failed or denied request never authorizes a different model. Reopen the view after re-enabling an Area and review any pending request from scratch.
+
+The integration test also checks model and file permissions independently across two Areas, an unrelated paired device, request accounting, a rejected approval, a token cutoff, stale file handles, conflicting output names, and file retention after removal. It runs separately from offline tests so CI never starts the server.
+
+To test changes of permission, the runner creates an earlier text-only fixture. A broken replacement must preserve it. A successful upgrade must retire the old grants. A local Debug downgrade cannot reactivate them. These checks exercise local archive handling only. The official updater has separate signed release and version checks.

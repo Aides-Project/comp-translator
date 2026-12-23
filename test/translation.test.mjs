@@ -109,3 +109,45 @@ test('Native field labels and error paths have matching English and Chinese stri
     assert.notEqual(en[id],zh[id])
   }
 })
+
+test('Usage, destination and budget are bounded on text and document requests', () => {
+  const models = connector.operations.filter(op=>op.execution.capability==='model')
+  assert.equal(models.length,2)
+  assert.deepEqual(models[0].output,models[1].output)
+  for (const op of models) {
+    const {properties,required} = op.input
+    for (const field of ['model','destination','selection','source','target','tone','maxOutputTokens']) {
+      assert.ok(required.includes(field))
+    }
+    assert.equal(properties.model.format,'uuid')
+    assert.deepEqual(properties.destination.enum,['local','cloud'])
+    assert.equal(properties.selection.maxItems,32)
+    assert.equal(properties.glossary.maxItems,32)
+    assert.deepEqual(properties.maxOutputTokens,{type:'integer',minimum:128,maximum:4096})
+    assert.deepEqual(op.output.properties.items.items.properties.status.enum,['ok','failed'])
+    for (const field of ['items','inputTokens','outputTokens','reported']) assert.ok(op.output.required.includes(field))
+  }
+})
+
+test('Packaging fails closed on automatic model access and unsupported host versions', {skip: !cli}, t => {
+  const dir = mkdtempSync(join(tmpdir(),'translator-deny-'))
+  t.after(() => rmSync(dir,{recursive:true,force:true}))
+  const path = join(dir,'component')
+  cpSync(new URL('component',project),path,{recursive:true})
+  const deny = (file,source,mutation) => {
+    const copy = structuredClone(source)
+    mutation(copy)
+    writeFileSync(join(path,file),JSON.stringify(copy))
+    assert.throws(()=>execFileSync(process.execPath,[cli,'package',path,dir,'--json'],{stdio:'pipe'}),
+      error=>error.status===1 && JSON.parse(error.stderr).ok===false)
+    writeFileSync(join(path,file),JSON.stringify(source))
+  }
+  deny('component.json',manifest,m=>m.minAidesVersion='0.7.9')
+  deny('views/translate.json',view,v=>v.dataSources=[v.actions[0]])
+  deny('connector/translation.json',connector,c=>c.operations[0].availability.push('agent'))
+  deny('connector/translation.json',connector,c=>c.operations[0].effects=['execute'])
+  assert.deepEqual(run('validate',path).files.sort(),[
+    'component.json','connector/translation.json','locales/en.json','locales/zh-Hans.json',
+    'skills/translate/SKILL.md','views/translate.json'
+  ])
+})

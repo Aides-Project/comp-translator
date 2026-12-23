@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {execFileSync, spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
-import {mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs'
 import {createServer} from 'node:net'
 import {tmpdir} from 'node:os'
 import {isAbsolute, join} from 'node:path'
@@ -13,6 +13,30 @@ import connector from '../component/connector/translation.json' with {type:'json
 
 const {AIDES_COMPONENT_CLI: cli, AIDES_DEBUG_SERVER: executable} = process.env
 assert.ok(cli && executable && isAbsolute(executable) && isAbsolute(cli))
+// Build a synthetic earlier release lacking document and export permissions.
+// Only a verified debug ZIP crosses the local installation boundary.
+function earlier(root) {
+  const path = join(root,'component')
+  cpSync(new URL('../component',import.meta.url),path,{recursive:true})
+  const change = (name,mutation) => {
+    const target = join(path,name)
+    const value = JSON.parse(readFileSync(target))
+    mutation(value)
+    writeFileSync(target,JSON.stringify(value))
+  }
+  change('component.json',manifest=>manifest.version='0.9.0')
+  change('connector/translation.json',connector=>{
+    delete connector.resources
+    connector.operations = connector.operations.filter(op=>op.id==='translate-text')
+  })
+  change('views/translate.json',page=>page.actions=page.actions.filter(action=>action.id==='translate-text'))
+  const packed = JSON.parse(execFileSync(process.execPath,[cli,'package',path,root,'--json']))
+  const zip = join(root,packed.filename)
+  const verified = JSON.parse(execFileSync(process.execPath,[cli,'verify',zip,zip+'.sha256','--json']))
+  assert.equal(verified.sha256,packed.sha256)
+  return readFileSync(zip).toString('base64')
+}
+
 const [archive] = process.argv.slice(2)
 const verified = JSON.parse(execFileSync(process.execPath,[cli,'verify',archive,archive+'.sha256','--json']))
 assert.equal(verified.id,'translator')
@@ -35,6 +59,9 @@ process.once('SIGTERM',interrupt)
 process.once('SIGINT',interrupt)
 
 let token
+async function rejected(operation) {
+  await assert.rejects(operation,/components\/manage.* (400|403|404|409|413|422|429|503)$/)
+}
 async function call(route,body) {
   const response = await fetch('http://127.0.0.1:'+port+'/api/v1/'+route,{
     redirect:'error',signal:AbortSignal.timeout(20000),method:body?'POST':'GET',
@@ -63,7 +90,26 @@ try {
   const edit = async (action,fields) => api(action,{revision:(await catalog()).revision,...fields})
   const {workspaceID,installations} = await catalog()
   assert.ok(workspaceID && !installations.length)
-  const {installation,generation} = await edit('install',{zip})
+  const first = earlier(root)
+  const old = await edit('install',{zip:first})
+  const legacy = {workspaceID,area,...old}
+  await edit('join',legacy)
+  await edit('bind',{binding:{area,installation:old.installation,kind:'connector',entry:'translation',enabled:true,operations:['translate-text']}})
+  const oldBinding = (await catalog()).bindings[0]
+  assert.ok(oldBinding.enabled)
+  await rejected(edit('install',{zip:'invalid',installation:old.installation}))
+  assert.equal((await catalog()).bindings[0].version,oldBinding.version)
+  const upgrade = await edit('install',{zip,installation:old.installation})
+  assert.equal(upgrade.installation,old.installation)
+  assert.notEqual(upgrade.generation,old.generation)
+  const disabled = (await catalog()).bindings.find(b=>b.id===oldBinding.id)
+  assert.ok(disabled && !disabled.enabled && disabled.version>oldBinding.version)
+  const downgrade = await edit('install',{zip:first,installation:upgrade.installation})
+  assert.notEqual(downgrade.generation,upgrade.generation)
+  assert.equal((await catalog()).bindings[0].enabled,false)
+  await edit('leave',{workspaceID,area,...downgrade})
+  const {installation,generation} = await edit('install',{zip,installation:old.installation})
+  console.log('PASS debug upgrade, failed replacement and rollback without broadening old grants')
   const membership = {area,workspaceID,installation,generation}
   await edit('join',membership)
   const bind = async (kind,entry,options={}) => {
@@ -81,7 +127,7 @@ try {
   const page = await bind('view','translate',{connector:service.id})
   await bind('skill','translate',{connector:service.id})
   const context = {area,binding:page.id,version:page.version,presentationVersion:4}
-  const invoke = (operation,input,options={}) => api('invoke',{...context,operation,input,requestID:uuid(),...options})
+  const invoke = (operation,input,options={}) => api('invoke',{...context,source:operation,readOnly:false,operation,input,requestID:uuid(),...options})
   const approve = (approval,allow=true) => api('approve',{...context,approval,allow})
   const mock = async model => {
     const state = await call('models',{kind:'mock',name:model,model,endpoint:''})
@@ -93,17 +139,53 @@ try {
     tone:'formal',maxOutputTokens:1024,glossary:[{source:'Welcome',target:'欢迎'},{source:'unused',target:'排除'}]}
   const text = 'SKIP-THIS\r\n\r\nWelcome {{person}} 7 https://example.invalid/x\rWelcome again'
   const translate = (fields={},options={}) => invoke('translate-text',{...config,text,selection:['t2','t3'],...fields},options)
+  const metrics = async () => {
+    const {requests,inputTokens,outputTokens,networkBytes} = (await call('state')).metrics
+    return {requests,inputTokens,outputTokens,networkBytes}
+  }
+  const initial = await metrics()
+  const delivered = (await api('page',context)).page
+  assert.equal(delivered.presentationVersion,4)
+  assert.equal(delivered.actions.length,connector.operations.length)
+  assert.deepEqual(delivered.dataSources ?? [],[])
+  await rejected(api('page',{...context,hostCapabilities:{file:1,format:1}}))
+  await rejected(translate({},{readOnly:true}))
+  for (const fields of [
+    {model:uuid()}, {destination:'cloud'}, {selection:['t1']}, {selection:['t3','t3']},
+    {text:'~~~\nWelcome\n~~~',selection:['t1']}, {glossary:[config.glossary[0],config.glossary[0]]},
+    {text:'a'.repeat(12289),selection:['t0']}, {maxOutputTokens:4097}
+  ]) await rejected(translate(fields))
+  const cancelled = await translate()
+  assert.equal((await approve(cancelled.approval,false)).status,'denied')
+  await rejected(approve(cancelled.approval))
+  assert.deepEqual(await metrics(),initial)
+  console.log('PASS page and host compatibility, explicit-only, unavailable model, denied cloud route, selection, size, glossary, budget and declined approval')
+
   const pending = await translate()
   assert.equal(pending.status,'waiting')
   assert.match(pending.review.arguments,/Welcome/)
   assert.doesNotMatch(pending.review.arguments,/SKIP-THIS|unused|排除|person|example\.invalid/)
+  const peer = await call('pair',{name:'Second client',code:local('invite')})
+  token = peer.token
+  await rejected(approve(pending.approval))
+  token = pair.token
   const result = await approve(pending.approval)
   assert.equal(result.status,'ok')
   assert.deepEqual(result.data.items.map(item=>[item.id,item.status,item.text]),[
     ['t2','ok','欢迎 {{person}} 7 https://example.invalid/x'],['t3','ok','欢迎 again']
   ])
   assert.equal(result.data.reported,false)
-  await assert.rejects(approve(pending.approval))
+  await rejected(approve(pending.approval))
+  const counted = await metrics()
+  assert.equal(counted.requests,initial.requests+1)
+  assert.equal(counted.inputTokens,initial.inputTokens)
+  assert.equal(counted.outputTokens,initial.outputTokens)
+  const detected = await translate({text:'Welcome to the station. The train is on its way to the city.',selection:['t0'],source:'auto'})
+  assert.equal((await approve(detected.approval)).data.source,'en')
+  const limited = await translate({text:'Welcome '.repeat(180),selection:['t0'],maxOutputTokens:128})
+  assert.equal(limited.status,'waiting')
+  await rejected(approve(limited.approval))
+  console.log('PASS different device rejected, one request counted once, language detection and over-budget output stopped')
   const reverse = await translate({text:'欢迎',source:'zh-Hans',target:'en',selection:['t0'],glossary:[{source:'欢迎',target:'Welcome'}]})
   assert.equal((await approve(reverse.approval)).data.items[0].text,'Welcome')
   console.log('PASS explicit selection, CRLF, protected text, only matching terms, missing usage, replay prevention, both directions')
@@ -123,10 +205,44 @@ try {
   console.log('PASS damaged literal, partial retry by ID and missing response rows')
 
   await fixture.verify({invoke,approve,config})
+  const otherArea = uuid()
+  await call('areas',{name:'Text only',icon:'book',id:otherArea})
+  await edit('join',{...membership,area:otherArea})
+  await rejected(translate({},{area:otherArea}))
+  const otherBind = async (kind,entry,fields) => {
+    await edit('bind',{binding:{area:otherArea,installation,kind,entry,enabled:true,...fields}})
+    return (await api('catalog',{area:otherArea})).bindings.find(b=>b.kind===kind && b.entry===entry && b.area===otherArea)
+  }
+  const textOnly = await otherBind('connector','translation',{operations:['translate-text']})
+  const textPage = await otherBind('view','translate',{connector:textOnly.id})
+  const otherContext = {area:otherArea,binding:textPage.id,version:textPage.version}
+  const other = await translate({},otherContext)
+  await rejected(approve(other.approval))
+  assert.equal((await api('approve',{...context,...otherContext,approval:other.approval,allow:true})).status,'ok')
+  await rejected(invoke('list-files',{},otherContext))
+  await edit('leave',{...membership,area:otherArea})
+
+  const obsolete = await translate()
+  await edit('areaEnabled',{workspaceID,area,enabled:false})
+  await rejected(translate())
+  await rejected(approve(obsolete.approval))
+  await edit('areaEnabled',{workspaceID,area,enabled:true})
+  await rejected(approve(obsolete.approval))
+  await rejected(translate())
+  const reopened = (await catalog()).bindings.find(row=>row.id===page.id)
+  assert.ok(reopened.version>context.version)
+  context.version = reopened.version
+  await rejected(approve(obsolete.approval))
+  const outstanding = await translate()
+  await edit('remove',{binding:service.id})
+  await rejected(approve(outstanding.approval))
+  await rejected(translate())
+  console.log('PASS Area isolation, text-only grants, disabled Area, stale approval and connector revocation')
   await edit('leave',membership)
   await edit('uninstall',{installation})
   assert.equal((await catalog()).installations.length,0)
-  console.log('PASS leave and uninstall')
+  fixture.retained()
+  console.log('PASS leave, uninstall and retained originals and exported copies')
 } finally {
   if (child.exitCode===null) {
     child.kill('SIGTERM')

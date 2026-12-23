@@ -1049,5 +1049,358 @@
       "name": "new.txt"
     },
     "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "not-a-uuid",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 127,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 4097,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1.5,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": -1,
+      "outputTokens": 0,
+      "reported": false
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 0,
+      "outputTokens": 4097,
+      "reported": false
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reported": "false"
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "deny",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reported": false,
+      "cost": 0
+    }
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "expect": "accept",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 4096,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 64,
+      "outputTokens": 22,
+      "reported": true
+    }
   }
 ]
