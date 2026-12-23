@@ -1,0 +1,13 @@
+{
+  "component.name": "Translator",
+  "component.description": "Translate selected passages with a glossary and review each result beside its source.",
+  "connector.translation.name": "Translation",
+  "skill.translate.name": "Plan a translation",
+  "view.translate.name": "Translator",
+  "view.access": "Select passages, review model access and compare translations.",
+  "view.empty": "Enter text and choose the lines to translate.",
+  "view.error": "Check the connection and permissions. Review the selection before retrying.",
+  "action.translate-text": "Translate selected lines",
+  "guide.review": "Choose up to 32 passages (12 KiB total). Check the model, destination and relevant terms before approving.",
+  "guide.privacy": "Copy any work you want to keep before leaving. Translator keeps no history."
+}

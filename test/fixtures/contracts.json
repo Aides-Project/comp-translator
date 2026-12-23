@@ -1,0 +1,374 @@
+[
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "output": {
+      "items": [
+        {
+          "id": "t0",
+          "source": "Welcome {{user}}",
+          "status": "ok",
+          "text": "欢迎 {{user}}"
+        }
+      ],
+      "source": "en",
+      "target": "zh-Hans",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reported": false
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "cloud",
+      "source": "auto",
+      "target": "zh-Hans",
+      "tone": "casual",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ]
+    },
+    "expect": "accept"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "agent",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "widget",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "script",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "automation",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "default",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "prompt",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "prompt": "go"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "endpoint": "https://example.invalid"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "a",
+          "target": ""
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "a",
+          "target": "b",
+          "extra": "c"
+        }
+      ]
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "Welcome {{user}}",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ],
+      "resource": "source"
+    },
+    "expect": "deny"
+  },
+  {
+    "connector": "translation",
+    "operation": "translate-text",
+    "caller": "view",
+    "input": {
+      "model": "00000000-0000-4000-8000-000000000019",
+      "destination": "local",
+      "source": "en",
+      "target": "zh-Hans",
+      "tone": "formal",
+      "maxOutputTokens": 1024,
+      "text": "",
+      "selection": [
+        "t0"
+      ],
+      "glossary": [
+        {
+          "source": "Welcome",
+          "target": "欢迎"
+        }
+      ]
+    },
+    "expect": "deny"
+  }
+]

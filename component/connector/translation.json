@@ -1,0 +1,193 @@
+{
+  "operations": [
+    {
+      "id": "translate-text",
+      "name": "Translate selected lines",
+      "aliases": [
+        "翻译所选行"
+      ],
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destination": {
+            "type": "string",
+            "enum": [
+              "local",
+              "cloud"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "neutral",
+              "formal",
+              "casual"
+            ]
+          },
+          "maxOutputTokens": {
+            "type": "integer",
+            "minimum": 128,
+            "maximum": 4096
+          },
+          "selection": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 31
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
+              },
+              "required": [
+                "source",
+                "target"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "model",
+          "destination",
+          "source",
+          "target",
+          "tone",
+          "maxOutputTokens",
+          "selection",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 31
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 12288
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "failed"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 65536
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "status",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "source": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "target": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 11
+          },
+          "inputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 131072
+          },
+          "outputTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          },
+          "reported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "source",
+          "target",
+          "inputTokens",
+          "outputTokens",
+          "reported"
+        ],
+        "additionalProperties": false
+      },
+      "effects": [
+        "execute",
+        "outbound"
+      ],
+      "availability": [
+        "view"
+      ],
+      "execution": {
+        "adapter": "host",
+        "capability": "model",
+        "action": "generate",
+        "profile": {
+          "id": "translation"
+        },
+        "version": 1
+      }
+    }
+  ]
+}

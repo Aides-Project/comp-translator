@@ -1,12 +1,30 @@
 {
   "schemaVersion": 1,
-  "id": "writing",
-  "name": "Writing",
+  "id": "translator",
+  "name": "Translator",
   "version": "1.0.0",
-  "minAidesVersion": "0.5.0",
-  "description": "Polish a paragraph while preserving its meaning.",
+  "minAidesVersion": "0.8.0",
+  "description": "Translate selected passages with a glossary and review each result beside its source.",
   "license": "MIT",
+  "keywords": ["translation", "glossary", "翻译", "术语表", "双语对照"],
+  "connectors": [
+    {"id": "translation", "name": "Translation", "entry": "connector/translation.json"}
+  ],
   "skills": [
-    { "id": "example", "name": "Edit prose", "entry": "skills/example/SKILL.md" }
+    {
+      "id": "translate",
+      "name": "Plan a translation",
+      "entry": "skills/translate/SKILL.md",
+      "aliases": ["Translate a selection", "翻译选段", "中英互译", "术语翻译"],
+      "requires": ["connector:translation"]
+    }
+  ],
+  "views": [
+    {
+      "id": "translate",
+      "name": "Translator",
+      "entry": "views/translate.json",
+      "requires": ["connector:translation"]
+    }
   ]
 }

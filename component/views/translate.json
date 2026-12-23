@@ -1,0 +1,46 @@
+{
+  "presentationVersion": 4,
+  "title": "@l10n:view.translate.name",
+  "accessibility": "@l10n:view.access",
+  "emptyState": "@l10n:view.empty",
+  "errorState": "@l10n:view.error",
+  "state": {
+    "model": "",
+    "destination": "",
+    "source": "auto",
+    "target": "",
+    "tone": "neutral",
+    "maxOutputTokens": 1024,
+    "selection": [],
+    "text": "",
+    "glossary": []
+  },
+  "actions": [
+    {
+      "id": "translate-text",
+      "operation": "translate-text",
+      "name": "@l10n:action.translate-text",
+      "input": {
+        "model": "$state.model",
+        "destination": "$state.destination",
+        "source": "$state.source",
+        "target": "$state.target",
+        "tone": "$state.tone",
+        "maxOutputTokens": "$state.maxOutputTokens",
+        "selection": "$state.selection",
+        "text": "$state.text",
+        "glossary": "$state.glossary"
+      }
+    }
+  ],
+  "layout": [
+    {
+      "type": "text",
+      "text": "@l10n:guide.review"
+    },
+    {
+      "type": "text",
+      "text": "@l10n:guide.privacy"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "component.name": "翻译",
+  "component.description": "按术语表翻译选段，逐段对照原文和译文。",
+  "connector.translation.name": "翻译服务",
+  "skill.translate.name": "准备翻译",
+  "view.translate.name": "翻译",
+  "view.access": "选择段落，核对模型访问范围并对照译文。",
+  "view.empty": "输入文本并选择要翻译的行。",
+  "view.error": "请检查连接和权限，核对选段后再重试。",
+  "action.translate-text": "翻译所选行",
+  "guide.review": "最多选择 32 段，合计不超过 12 KiB。批准前请核对模型、目标位置和相关术语。",
+  "guide.privacy": "离开前请复制需要保留的内容。翻译组件不保存历史。"
+}
