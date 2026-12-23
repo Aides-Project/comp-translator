@@ -162,7 +162,7 @@ try {
   }
   const peer = await call('pair',{name:'Second client',code:local('invite')})
   await appleTranslation({call,api,edit,workspaceID,installation,generation,
-    hostCapabilities,origin:pair.deviceID,peer,uuid,metrics,rejected})
+    hostCapabilities,origin:pair.deviceID,peer,uuid,metrics,rejected,root,env,config})
   const initial = await metrics()
   for (const operation of ['availability','download','translate']) {
     await rejected(invoke(operation,{source:'en',target:'zh-Hans',...(operation==='translate'?{text:'Hello'}:{})}))

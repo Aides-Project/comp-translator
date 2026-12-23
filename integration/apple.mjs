@@ -2,9 +2,12 @@
 // target's Translation framework is simulated. No macOS prompts or downloads.
 import assert from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
+import {writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {files} from './files.mjs'
 
 export async function appleTranslation({call,api,edit,workspaceID,installation,generation,
-                                        hostCapabilities,origin,peer,uuid,metrics,rejected}) {
+                                        hostCapabilities,origin,peer,uuid,metrics,rejected,root,env,config}) {
   const workspace = workspaceID
   const area = uuid()
   await call('areas',{name:'Apple Translation fixture',icon:'book',id:area})
@@ -21,7 +24,7 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
   const register = ()=>bridge('register',{capabilities})
   const clear = async ()=>assert.equal((await bridge('poll')).ticket,undefined)
   const scope = {area,installation,kind:'connector',entry:'translation',projects:[],enabled:true,
-    eligible:false,appleCloud:false,operations}
+    eligible:false,appleCloud:false,operations:[...operations,'list-files','inspect-text','translate-text','translate-file']}
   const resourceID = 'synthetic-language-service'
   const label = 'Test Mac'
   const claim = async (operation,input) => {
@@ -63,7 +66,11 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
     assert.ok(i<100)
     await delay(20)
   }
-  await edit('bind',{binding:{...scope,appleTicket:ticket}})
+  const fixtureRoot = join(root,'apple-source')
+  const {options} = files({root:fixtureRoot,env,installation,area})
+  writeFileSync(join(fixtureRoot,'source','sample.txt'),'SKIP-THIS\nHello\nWorld')
+  await edit('bind',{binding:{...scope,appleTicket:ticket,resources:['source'],
+    fileTokens:{source:options.fileTokens.source}}})
   await rejected(api('applePoll',{workspaceID,ticket}))
   const bindings = async ()=>(await api('catalog',{area})).bindings.filter(b=>b.area===area)
   const service = (await bindings()).find(b=>b.kind==='connector')
@@ -138,6 +145,51 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
   assert.equal((await invoke('translate',selected)).appleFailure,'offline')
   await register()
   await clear()
+  const cancel = (approval,appleOperation)=>api('approve',{...context,approval,appleOperation,cancel:true})
+  const requestID = uuid()
+  const begun = invoke('translate',selected,{requestID})
+  const expired = await claim('translate',selected)
+  assert.equal((await cancel(requestID,'translate')).appleFailure,'cancelled')
+  assert.equal((await begun).appleFailure,'cancelled')
+  await assert.rejects(expired({value:translated}),/apple-bridge.* (403|404|409)$/)
+  const interrupted = await ask()
+  const underway = decision(interrupted,true)
+  const abandoned = await claim('download',pair)
+  assert.equal((await cancel(interrupted,'download')).appleFailure,'unknown')
+  assert.equal((await underway).appleFailure,'unknown')
+  await assert.rejects(abandoned({value:answer}),/apple-bridge.* (403|404|409)$/)
+  await clear()
+  assert.deepEqual((await deliver(invoke('availability',pair),'availability',pair,{value:answer})).data,answer)
+  console.log('PASS closing the view cancels active reads and leaves interrupted downloads pending reconciliation')
+
+  const source = (await invoke('list-files',{})).data.items.find(item=>item.name==='sample.txt')
+  assert.ok(source)
+  const inspected = await invoke('inspect-text',{handle:source.handle})
+  assert.match(JSON.stringify(inspected.data),/SKIP-THIS/)
+  const lines = inspected.data.result.text.split('\n')
+  const selection = {...pair,text:lines.slice(1).join('\n')}
+  const fileResponse = await deliver(invoke('translate',selection),'translate',selected,{value:translated})
+  assert.deepEqual(fileResponse.data,translated)
+  await rejected(invoke('save-copy',{}))
+  console.log('PASS a mixed binding reads the authorized file and carries only selected lines to Apple')
+
+  assert.deepEqual(await metrics(),baseline)
+  for (const [op,payload] of [
+    ['translate-text',{text:lines.join('\n')}],
+    ['translate-file',{format:'text',handle:source.handle}]
+  ]) {
+    const request = await invoke(op,{...config,...payload,selection:['t1','t2']})
+    assert.equal(request.status,'waiting')
+    assert.doesNotMatch(request.review.arguments,/SKIP-THIS|synthetic-language-service/)
+    const approved = await decision(request.approval,true)
+    assert.equal(approved.status,'ok')
+    assert.deepEqual(approved.data.items.map(row=>row.source),['Hello','World'])
+    await clear()
+  }
+  const afterModel = await metrics()
+  assert.equal(afterModel.requests,baseline.requests+2)
+  console.log('PASS both legacy model routes require approval in the mixed binding and never invoke Apple')
+
   const stale = await ask()
   const pending = invoke('translate',selected).then(r=>r,()=>({status:'denied'}))
   const late = await claim('translate',selected)
@@ -150,7 +202,7 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
   await rejected(invoke('translate',selected))
   await clear()
   await bridge('disconnect')
-  assert.deepEqual(await metrics(),baseline)
+  assert.deepEqual(await metrics(),afterModel)
   await edit('leave',membership)
   console.log('PASS cancellation, unavailable packs, disconnect and revocation discard late replies without model calls')
 }
