@@ -12,7 +12,7 @@ Planned for 1.1.0.
 
 ### Upgrade
 
-- Require Aides 0.8.1 for Apple host capability v1. Keep 1.0.0 on Aides 0.8.0. Review Area permissions after upgrade. No dataset migration is needed.
+- Use Apple host capability v1. Keep 1.0.0 on Aides 0.8.0. Review Area permissions after upgrade. No dataset migration is needed.
 
 ## 1.0.0
 
