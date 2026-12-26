@@ -42,6 +42,12 @@ Translate only once the packs are installed. The selected Mac receives the chose
 
 In Chat, explicitly request Apple Translation, specify both languages and share only the excerpt intended for Chat. The Skill can use authorized read operations on the selected Mac. A cloud chat can expose messages and permitted results to its provider. For text you want to keep out of Chat, use the view directly. Language downloads and AI model requests always require the view.
 
+### Chat cards in the unreleased 1.2.0 build
+
+Ask “Use Apple Translation on my selected Mac to translate ‘Platform 7’ from en to zh-Hans.” The language check shows the engine, language pair and pack status. If a download is needed, open Translator to review it separately. For an unsupported pair, stop and choose supported languages.
+
+Compare the translated passage on the second card with the selection in your original message. A partial preview may omit text. The cards show authorized Apple results for a limited time on the requesting device. Opening the same Translator view requires its own grant. Viewing a card never downloads packs, runs a model or restores the original in the form. If the card expires or access changes, review permissions and the intended excerpt before making a new request.
+
 ### 使用方法
 
 已上架的 1.0.0 支持本地和云端 AI 模型。在领域中启用翻译服务和翻译页面，聊天技能可协助准备翻译，调用模型需在页面中操作。
@@ -58,10 +64,13 @@ In Chat, explicitly request Apple Translation, specify both languages and share 
 
 安装语言包后可提交选段，最多 32 段，含换行合计不超过 12 KiB。Apple 翻译将选段合并为一份可编辑的译文。若在聊天中明确要求 Apple 翻译，请指定语言对，只提供适合在聊天中分享的选段。云端聊天服务商可能收到聊天消息和获准的结果。如需避免将原文发到聊天中，请直接使用翻译页面。
 
+开发中的 1.2.0 增加了聊天卡片。例如，可以问“请在所选 Mac 上用 Apple 翻译把 Platform 7 从 en 译成 zh-Hans”。先核对引擎、语言对及语言包状态。缺少语言包时需在翻译页面另行批准下载，不支持时请停止。翻译完成后，请对照聊天中给出的原文检查选段译文，部分预览可能省略内容。卡片仅在发起设备上限时显示。页面权限独立核验，打开卡片不会下载、重试或切换模型。过期或撤权后，请重新核对授权和选段。
+
 ## Requirements
 
 - Translator 1.0.0 requires Aides 0.8.0 or later with the native translation form and v1 model, file and format capabilities. Enable an eligible local model or API model in the workspace. Translator uses that connection and needs no separate account.
 - The unreleased 1.1.0 build requires Aides 0.8.1 or later with the v1 Apple capability. Apple Translation needs a compatible, available Mac with the language packs installed. Stay on 1.0.0 if you use Aides 0.8.0.
+- The unreleased 1.2.0 build also needs Aides 0.8.3 or later with chatSummary v1. It adds no operations or grants.
 
 ## Permissions
 
@@ -71,7 +80,7 @@ In Chat, explicitly request Apple Translation, specify both languages and share 
 
 ## Development
 
-Use Node.js 24.12 or later and set AIDES_COMPONENT_CLI to the absolute path of cli/index.mts in a reviewed checkout of Aides-Project/components supporting the Apple v1 routes from 0.8.1. Run these checks from a clean checkout with an empty dist directory.
+Use Node.js 24.12 or later and set AIDES_COMPONENT_CLI to the absolute path of cli/index.mts in a reviewed checkout of Aides-Project/components supporting the Apple v1 routes and chatSummary v1 from 0.8.3. Run these checks from a clean checkout with an empty dist directory.
 
 Before release, confirm that both reusable workflows share a reviewed revision with the same minimum host version.
 
@@ -81,6 +90,7 @@ do
   node "$AIDES_COMPONENT_CLI" "$command" component || exit 1
 done
 node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts.json
+node "$AIDES_COMPONENT_CLI" test component test/fixtures/contracts-chat.json
 node --test test/*.test.mjs
 node "$AIDES_COMPONENT_CLI" package component dist
 node "$AIDES_COMPONENT_CLI" verify dist/*.zip dist/*.sha256
@@ -93,7 +103,7 @@ Test the verified archive only in an isolated development workspace. Preview bot
 With AIDES_DEBUG_SERVER set to the absolute path of a compatible macOS debug AidesServer beside AidesOffice and AidesFormatRunner, run the following test. It creates a temporary workspace on loopback, grants access only to temporary synthetic fixtures, installs the verified ZIP and uses the offline translation-fixture mock. The mock substitutes glossary entries to test alignment and routing. A second paired client answers Apple bridge requests with synthetic language pack states and responses. This exercises the actual server authorization, review, cancellation and revocation paths without starting Apple Translation. Verify language availability, system prompts, device selection, translation quality and cancellation separately on authorized Macs. It neither downloads model weights nor connects to a hosted model.
 
 ~~~sh
-node integration/isolated.mjs dist/translator-1.1.0.zip
+node integration/isolated.mjs dist/translator-1.2.0.zip
 ~~~
 
 Lines use zero-based IDs. Blank lines count but cannot be translated. Choose up to 32 passages totalling 12 KiB UTF-8. An unaligned or changed protected token leaves that translation blank. Keep the accepted results and correct the glossary or source setting before retrying only failed passages under a new approval.
@@ -104,7 +114,7 @@ The integration test also checks model and file permissions independently across
 
 To test changes of permission, the runner creates an earlier text-only fixture. A broken replacement must preserve it. A successful upgrade must retire the old grants. A local Debug downgrade cannot reactivate them. These checks exercise local archive handling only. The official updater has separate signed release and version checks.
 
-Native translation controls read ui.translator.* messages from the localized catalog. Keep these labels in that namespace. The isolated test compares both dictionaries to the live catalog and checks that disabling and reopening an Area invalidates cached labels.
+Native translation controls read ui.translator.* messages from the localized catalog. Keep these labels in that namespace. Chat field labels use field.* and the host resolves ui.engine.* and ui.status.* only for declared choices. The isolated test compares both form dictionaries to the live catalog and checks that disabling and reopening an Area invalidates cached labels.
 
 Translator has no Widget, scripts or datasets. No dataset migration is needed. Never store provider credentials in the package. Official GitHub Releases are for reading release notes and following updates. Only the signed catalog distributes official installations. Independent forks use their own release workflow.
 

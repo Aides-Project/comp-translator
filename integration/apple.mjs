@@ -19,7 +19,7 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
   const target = peer.deviceID
   const bridge = (action,fields={})=>call('apple-bridge',
     {version:1,workspace,session,action,...fields},peer.token)
-  const capabilities = {os:'macOS fixture',version:'0.8.1',session:'interactive',
+  const capabilities = {os:'macOS fixture',version:'0.8.3',session:'interactive',
     services:[{profile,access:'authorized',operations}]}
   const register = ()=>bridge('register',{capabilities})
   const clear = async ()=>assert.equal((await bridge('poll')).ticket,undefined)
@@ -96,7 +96,8 @@ export async function appleTranslation({call,api,edit,workspaceID,installation,g
   await rejected(invoke('translate',{...selected,deviceID:origin}))
   await rejected(invoke('translate',selected,{workspaceID:uuid()}))
   await rejected(invoke('translate',selected,{source:'availability'}))
-  await rejected(invoke('translate',selected,{hostCapabilities:{model:1,file:1,format:1}}))
+  await rejected(invoke('translate',selected,{hostCapabilities:{model:1,file:1,format:1,chatSummary:1}}))
+  await rejected(invoke('translate',selected,{hostCapabilities:{model:1,file:1,format:1,apple:1}}))
   await clear()
   for (const status of ['unsupported','supported']) {
     const value = {...answer,status}

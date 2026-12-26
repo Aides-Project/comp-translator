@@ -24,6 +24,14 @@ kept out of Chat, have them open Translator and select it there instead.
    supply a document, file reference, glossary or model. Label the result
    Apple Translation only after the host confirms it. Never switch providers.
 
+Use the host's read-only Chat cards for the approved Apple results from
+this turn. Compare the translation with the exact excerpt already shared
+in the user's message. The source and target fields are language codes.
+Never reconstruct missing text or present a partial preview as complete.
+Do not copy a private result into a reply. If a card expires or access
+changes, stop. Do not repeat a call to regenerate a card. Opening
+Translator requires a separate View grant and starts no download.
+
 For Local AI Model or Cloud AI Model, only the user can start translation
 in the view. Never call a model or use one as a fallback.
 
@@ -43,6 +51,8 @@ in the view. Never call a model or use one as a fallback.
 
 中文示例：请选择 Apple 翻译、本地 AI 模型或云端 AI 模型。使用 Apple 翻译时，
 请确认目标 Mac、源语言和目标语言。缺少语言包时，请在翻译页面单独批准下载。
+聊天卡片仅显示本轮已获准的 Apple 翻译结果，请对照本轮分享的原文选段。
+预览不完整时请勿补写，过期或撤权后停止，不要为了恢复卡片重新调用。
 使用 AI 模型时，请在翻译页面选段，核对发送位置、术语和用量上限后再批准。
 
 Never access files from Chat, write history, pass results to another

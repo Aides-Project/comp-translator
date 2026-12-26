@@ -2,7 +2,18 @@
 
 ## Unreleased
 
-Planned for 1.1.0.
+## 1.2.0
+
+### Added
+
+- Check Apple Translation language packs and compare the translated passage with the selected text in Chat. Read-only cards label the engine and language pair in English or Simplified Chinese.
+- Review missing pack downloads separately in Translator. Chat never switches to an AI model if Apple Translation is unavailable.
+
+### Upgrade
+
+- Requires Aides 0.8.3 or later. No new operations, authorizations or data migration.
+
+## 1.1.0
 
 ### Added
 

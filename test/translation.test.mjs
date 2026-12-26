@@ -9,6 +9,7 @@ import connector from '../component/connector/translation.json' with {type:'json
 import view from '../component/views/translate.json' with {type:'json'}
 import en from '../component/locales/en.json' with {type:'json'}
 import zh from '../component/locales/zh-Hans.json' with {type:'json'}
+import chatCases from './fixtures/contracts-chat.json' with {type:'json'}
 import contracts from './fixtures/contracts.json' with {type:'json'}
 
 const project = new URL('../',import.meta.url)
@@ -16,7 +17,7 @@ const cli = process.env.AIDES_COMPONENT_CLI
 const run = (...args) => JSON.parse(execFileSync(process.execPath,[cli,...args,'--json'],{cwd:project,encoding:'utf8'}))
 
 test('The Skill guides the user without granting access to the model', () => {
-  assert.equal(manifest.minAidesVersion,'0.8.1')
+  assert.equal(manifest.minAidesVersion,'0.8.3')
   assert.equal(manifest.widgets,undefined)
   assert.equal(connector.datasets,undefined)
   assert.equal(connector.connections,undefined)
@@ -56,6 +57,7 @@ test('Both editions include the same labels and every action is localized', () =
 
 test('Synthetic callers and bounds pass the actual contract validator', {skip: !cli}, () => {
   assert.equal(run('test','component','test/fixtures/contracts.json').cases,contracts.length)
+  assert.equal(run('test','component','test/fixtures/contracts-chat.json').cases,chatCases.length)
   const info = run('inspect','component')
   assert.equal(info.hostOperations.length,connector.operations.length)
 })
@@ -145,6 +147,13 @@ test('Packaging fails closed on automatic model access and unsupported host vers
     writeFileSync(join(path,file),JSON.stringify(source))
   }
   deny('component.json',manifest,m=>m.minAidesVersion='0.8.0')
+  deny('component.json',manifest,m=>m.minAidesVersion='0.8.2')
+  deny('views/translate.json',view,v=>v.chat[1].fields.push('original'))
+  deny('views/translate.json',view,v=>v.chat[0].fields.push('text'))
+  deny('views/translate.json',view,v=>v.chat[1].autoRun=true)
+  for (const [operation,fields] of [['download',['status']],['translate-text',['items.text']],['translate-file',['items.text']]]) {
+    deny('views/translate.json',view,v=>Object.assign(v.chat[1],{operation,fields}))
+  }
   deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='download').availability.push('agent'))
   deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='download').effects=['read'])
   deny('connector/translation.json',connector,c=>c.operations.find(op=>op.id==='translate').resources=['source'])
@@ -192,4 +201,43 @@ test('Chat guidance keeps downloads and AI in the view and stops on interrupted 
   for (const rule of ['Apple Translation','explicit Apple translation request','Only for installed',
     'download in the view','Never retry automatically','Never call a model or use one as a fallback',
     'Local AI Model','Cloud AI Model','Apple 翻译','本地 AI 模型','云端 AI 模型']) assert.ok(skill.includes(rule),rule)
+})
+
+test('Chat offers only read-only Apple receipts and labels every approved choice in both languages', () => {
+  assert.deepEqual(manifest.views[0].requires,['connector:translation'])
+  assert.deepEqual(view.chat,[
+    {mode:'summary',connector:'translation',operation:'availability',layout:'text',fields:['engine','source','target','status']},
+    {mode:'summary',connector:'translation',operation:'translate',layout:'text',fields:['engine','source','target','text']}
+  ])
+  const labels = new Set([view.emptyState.slice(6),'connector.translation.name'])
+  for (const card of view.chat) {
+    const operation = connector.operations.find(op=>op.id===card.operation)
+    assert.ok(operation.availability.includes('agent'))
+    assert.deepEqual(operation.effects,['read'])
+    const receipts = [...contracts,...chatCases].filter(row=>row.caller==='agent' && row.operation===card.operation && row.expect==='accept')
+    for (const key of card.fields) {
+      labels.add('field.'+key)
+      assert.ok(operation.output.required.includes(key))
+      for (const option of operation.output.properties[key].enum ?? []) {
+        assert.ok(receipts.some(row=>row.output[key]===option))
+        labels.add('ui.'+key+'.'+option)
+      }
+    }
+    for (const {input,output} of receipts) {
+      assert.equal(output.source,input.source)
+      assert.equal(output.target,input.target)
+      assert.equal(output.engine,'apple')
+      if (card.operation==='translate') {
+        assert.equal(output.status,'installed')
+        assert.ok(output.text.trim())
+        assert.equal(output.original,undefined)
+      } else assert.equal(input.text,undefined)
+    }
+  }
+  for (const key of labels) {
+    assert.ok(en[key]?.trim() && zh[key]?.trim(),key)
+    assert.notEqual(en[key],zh[key])
+  }
+  assert.match(en['ui.status.supported'],/approve/)
+  assert.match(zh['ui.status.supported'],/批准/)
 })

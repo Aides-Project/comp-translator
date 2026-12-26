@@ -1,0 +1,65 @@
+[
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans"},
+    "expect": "accept",
+    "output": {"engine":"apple","source":"en","target":"zh-Hans","status":"supported"}
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {"source":"zh-Hans","target":"en","text":"站台 7\n请等候"},
+    "expect": "accept",
+    "output": {"engine":"apple","source":"zh-Hans","target":"en","status":"installed","text":"Platform 7\nPlease wait"}
+  },
+  {
+    "connector": "translation",
+    "operation": "availability",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans"},
+    "expect": "deny",
+    "output": {"engine":"apple","source":"en","target":"zh-Hans","status":"installed","text":"UNSELECTED"}
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans","text":"Platform 7"},
+    "expect": "deny",
+    "output": {"engine":"apple","source":"en","target":"zh-Hans","status":"installed","text":""}
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans","text":"Platform 7"},
+    "expect": "deny",
+    "output": {"engine":"cloud","source":"en","target":"zh-Hans","status":"installed","text":"站台 7"}
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans","text":"Platform 7"},
+    "expect": "deny",
+    "output": {"engine":"apple","source":"en","target":"zh-Hans","status":"supported","text":"站台 7"}
+  },
+  {
+    "connector": "translation",
+    "operation": "translate",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans","text":"Platform 7"},
+    "expect": "deny",
+    "output": {"engine":"apple","source":"en","target":"zh-Hans","status":"installed","text":"站台 7","original":"UNSELECTED"}
+  },
+  {
+    "connector": "translation",
+    "operation": "download",
+    "caller": "agent",
+    "input": {"source":"en","target":"zh-Hans"},
+    "expect": "deny"
+  }
+]

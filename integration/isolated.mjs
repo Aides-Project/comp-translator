@@ -10,6 +10,7 @@ import {isAbsolute, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {files} from './files.mjs'
 import {appleTranslation} from './apple.mjs'
+import view from '../component/views/translate.json' with {type:'json'}
 import en from '../component/locales/en.json' with {type:'json'}
 import zh from '../component/locales/zh-Hans.json' with {type:'json'}
 import connector from '../component/connector/translation.json' with {type:'json'}
@@ -27,12 +28,15 @@ function earlier(root) {
     mutation(value)
     writeFileSync(target,JSON.stringify(value))
   }
-  change('component.json',manifest=>manifest.version='0.9.0')
+  change('component.json',manifest=>Object.assign(manifest,{version:'0.9.0',minAidesVersion:'0.8.0'}))
   change('connector/translation.json',connector=>{
     delete connector.resources
     connector.operations = connector.operations.filter(op=>op.id==='translate-text')
   })
-  change('views/translate.json',page=>page.actions=page.actions.filter(action=>action.id==='translate-text'))
+  change('views/translate.json',page=>{
+    delete page.chat
+    page.actions=page.actions.filter(action=>action.id==='translate-text')
+  })
   const packed = JSON.parse(execFileSync(process.execPath,[cli,'package',path,root,'--json']))
   const zip = join(root,packed.filename)
   const verified = JSON.parse(execFileSync(process.execPath,[cli,'verify',zip,zip+'.sha256','--json']))
@@ -87,7 +91,7 @@ try {
   assert.ok(token)
   const area = uuid()
   await call('areas',{name:'Translation',icon:'book',id:area})
-  const hostCapabilities = {model:1,file:1,format:1,apple:1}
+  const hostCapabilities = {model:1,file:1,format:1,apple:1,chatSummary:1}
   const api = (action,fields={}) => call('components/manage',{action,...(['catalog','bind','invoke','approve','page'].includes(action)?{hostCapabilities}:{}),...fields})
   const catalog = () => api('catalog',{area})
   const edit = async (action,fields) => api(action,{revision:(await catalog()).revision,...fields})
@@ -137,12 +141,14 @@ try {
     return catalog.installations.find(row=>row.id===installation)
   }
   const active = await localized()
-  assert.deepEqual(active.locales.en,en)
-  assert.deepEqual(active.locales['zh-Hans'],zh)
+  // field.* labels travel separately through the authorized chat card endpoint.
+  const form = messages => Object.fromEntries(Object.entries(messages).filter(([key])=>!key.startsWith('field.')))
+  assert.deepEqual(active.locales.en,form(en))
+  assert.deepEqual(active.locales['zh-Hans'],form(zh))
   const knownLocales = {[installation]:active.localeStamp}
   assert.ok(active.localeStamp)
   assert.equal((await localized({knownLocales})).locales,undefined)
-  console.log('PASS active catalog delivers both complete dictionaries and honors the cache stamp')
+  console.log('PASS active catalog delivers both native form dictionaries and honors the cache stamp')
   const context = {area,workspaceID,binding:page.id,version:page.version,presentationVersion:4}
   const invoke = (operation,input,options={}) => api('invoke',{...context,source:operation,readOnly:false,operation,input,requestID:uuid(),...options})
   const approve = (approval,allow=true) => api('approve',{...context,approval,allow})
@@ -169,6 +175,7 @@ try {
   }
   const delivered = (await api('page',context)).page
   assert.equal(delivered.presentationVersion,4)
+  assert.deepEqual(delivered.chat,view.chat)
   assert.equal(delivered.actions.length,connector.operations.length)
   assert.deepEqual(delivered.dataSources ?? [],[])
   await rejected(api('page',{...context,hostCapabilities:{file:1,format:1}}))

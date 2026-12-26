@@ -4,6 +4,22 @@
   "accessibility": "@l10n:view.access",
   "emptyState": "@l10n:view.empty",
   "errorState": "@l10n:view.error",
+  "chat": [
+    {
+      "mode": "summary",
+      "connector": "translation",
+      "operation": "availability",
+      "layout": "text",
+      "fields": ["engine", "source", "target", "status"]
+    },
+    {
+      "mode": "summary",
+      "connector": "translation",
+      "operation": "translate",
+      "layout": "text",
+      "fields": ["engine", "source", "target", "text"]
+    }
+  ],
   "state": {
     "model": "",
     "destination": "",
